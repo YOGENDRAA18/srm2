@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Link Scanner | Image Link Safety Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+            text-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #4ecdc4, #44a08d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b0bec5;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .upload-area {
+            background: rgba(28, 28, 28, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        .upload-area:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+        
+        .upload-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+            color: #4ecdc4;
+        }
+        
+        .upload-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        .upload-instructions {
+            text-align: center;
+            color: #b0bec5;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        #uploadForm {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 25px;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(78, 205, 196, 0.5);
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input-label:hover {
+            background: rgba(78, 205, 196, 0.1);
+            border-color: #4ecdc4;
+        }
+        
+        .file-input-label i {
+            font-size: 3rem;
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+        
+        .file-input-label span {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .file-input-label .file-info {
+            font-size: 0.9rem;
+            color: #90a4ae;
+        }
+        
+        input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .scan-button {
+            background: linear-gradient(to right, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .scan-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.6);
+            background: linear-gradient(to right, #44a08d, #4ecdc4);
+        }
+        
+        .scan-button:active {
+            transform: translateY(1px);
+        }
+        
+        .scan-button i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .results-section {
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .results-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .results-header i {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: #4ecdc4;
+        }
+        
+        .results-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        #result {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .result-card {
+            background: rgba(28, 28, 28, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-left: 5px solid #4ecdc4;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .result-card.safe {
+            border-left-color: #4caf50;
+        }
+        
+        .result-card.warning {
+            border-left-color: #ff9800;
+        }
+        
+        .result-card.danger {
+            border-left-color: #f44336;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            word-break: break-all;
+        }
+        
+        .analysis-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .detail-item {
+            margin-bottom: 12px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #b0bec5;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .detail-label i {
+            margin-right: 8px;
+            width: 20px;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+        }
+        
+        .verdict {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .verdict.safe {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .verdict.warning {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+        }
+        
+        .verdict.danger {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .loading-spinner {
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 5px solid #4ecdc4;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        .error-message {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #ff8a80;
+            font-size: 1.1rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #90a4ae;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .upload-area {
+                padding: 25px;
+            }
+            
+            .analysis-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1>Safe Link Scanner</h1>
+            <p class="subtitle">Upload any image containing URLs to analyze their safety. Our scanner will extract links and check them for security risks, helping you browse safely.</p>
+        </header>
+        
+        <main>
+            <section class="upload-area">
+                <div class="upload-header">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h2>Upload Image for Analysis</h2>
+                </div>
+                
+                <p class="upload-instructions">
+                    Upload an image file (PNG, JPG, JPEG, GIF) that contains URLs or links. Our system will extract and analyze each link for potential security threats.
+                </p>
+                
+                <form id="uploadForm">
+                    <div class="file-input-wrapper">
+                        <label class="file-input-label">
+                            <i class="fas fa-file-image"></i>
+                            <span>Choose an image file</span>
+                            <div class="file-info">Max file size: 10MB • Supported: PNG, JPG, JPEG, GIF</div>
+                        </label>
+                        <input type="file" name="image" required accept="image/png, image/jpeg, image/jpg, image/gif">
+                    </div>
+                    
+                    <button type="submit" class="scan-button">
+                        <i class="fas fa-search"></i> Scan Image for Links
+                    </button>
+                </form>
+            </section>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Scanning image and analyzing links. This may take a moment...</p>
+            </div>
+            
+            <section class="results-section">
+                <div class="results-header">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h2>Scan Results</h2>
+                </div>
+                
+                <div id="result"></div>
+            </section>
+        </main>
+        
+    </div>
+
+    <script>
+        document.getElementById("uploadForm").onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const fileInput = document.querySelector('input[type="file"]');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showError("Please select an image file first.");
+                return;
+            }
+            
+            // Show loading animation
+            const loadingElement = document.getElementById("loading");
+            const resultDiv = document.getElementById("result");
+            loadingElement.style.display = "block";
+            resultDiv.innerHTML = "";
+            
+            // Create form data and send request
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch("/scan", {
+                    method: "POST",
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading animation
+                loadingElement.style.display = "none";
+                
+                // Clear previous results
+                resultDiv.innerHTML = "";
+                
+                // Handle error response
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+                
+                // Handle empty results
+                if (!data || data.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="result-card">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <h3 class="card-title">No Links Found</h3>
+                            </div>
+                            <p>The image was scanned but no URLs were found. Try another image with visible links.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Display scan results
+                data.forEach(item => {
+                    const verdictClass = getVerdictClass(item.analysis.verdict);
+                    const verdictIcon = getVerdictIcon(item.analysis.verdict);
+                    
+                    resultDiv.innerHTML += `
+                        <div class="result-card ${verdictClass}">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="${verdictIcon}"></i>
+                                </div>
+                                <h3 class="card-title">${item.url}</h3>
+                            </div>
+                            <div class="analysis-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">
+                                        <i class="fas fa-globe"></i> Domain
+                                    </div>
+                                    <div class="detail-value">${item.analysis.domain}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">
+                                        <i class="fas fa-heading"></i> Title Preview
+                                    </div>
+                                    <div class="detail-value">${item.analysis.title}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">
+                                        <i class="fas fa-lock"></i> HTTPS
+                                    </div>
+                                    <div class="detail-value">${item.analysis.https}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">
+                                        <i class="fas fa-gavel"></i> Status
+                                    </div>
+                                    <div class="detail-value">
+                                        <span class="verdict ${verdictClass}">${item.analysis.verdict}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                loadingElement.style.display = "none";
+                showError("Network error. Please check your connection and try again.");
+                console.error("Scan error:", error);
+            }
+        };
+        
+        function getVerdictClass(verdict) {
+            const verdictLower = verdict.toLowerCase();
+            if (verdictLower.includes("safe") || verdictLower.includes("clean")) return "safe";
+            if (verdictLower.includes("warning") || verdictLower.includes("suspicious")) return "warning";
+            if (verdictLower.includes("danger") || verdictLower.includes("malicious")) return "danger";
+            return "warning";
+        }
+        
+        function getVerdictIcon(verdict) {
+            const verdictLower = verdict.toLowerCase();
+            if (verdictLower.includes("safe") || verdictLower.includes("clean")) return "fas fa-check-circle";
+            if (verdictLower.includes("warning") || verdictLower.includes("suspicious")) return "fas fa-exclamation-triangle";
+            if (verdictLower.includes("danger") || verdictLower.includes("malicious")) return "fas fa-times-circle";
+            return "fas fa-question-circle";
+        }
+        
+        function showError(message) {
+            const resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+        
+        // Visual feedback for file selection
+        document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+            const label = document.querySelector('.file-input-label');
+            if (this.files && this.files.length > 0) {
+                const fileName = this.files[0].name;
+                const fileSize = (this.files[0].size / (1024*1024)).toFixed(2);
+                
+                label.innerHTML = `
+                    <i class="fas fa-file-image"></i>
+                    <span>${fileName}</span>
+                    <div class="file-info">File size: ${fileSize} MB • Ready to scan</div>
+                `;
+                label.style.borderStyle = "solid";
+                label.style.borderColor = "#4ecdc4";
+                label.style.background = "rgba(78, 205, 196, 0.1)";
+            } else {
+                label.innerHTML = `
+                    <i class="fas fa-file-image"></i>
+                    <span>Choose an image file</span>
+                    <div class="file-info">Max file size: 10MB • Supported: PNG, JPG, JPEG, GIF</div>
+                `;
+                label.style.borderStyle = "dashed";
+                label.style.borderColor = "rgba(78, 205, 196, 0.5)";
+                label.style.background = "rgba(255, 255, 255, 0.05)";
+            }
+        });
+    </script>
+</body>
+</html>
